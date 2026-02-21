@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Video Card Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+        :root {
+            --bg: #0f0f13;
+            --surface: #1a1a24;
+            --border: #2a2a3a;
+            --primary: #1d9bf0;
+            --primary2: #0d6efd;
+            --success: #22c55e;
+            --text: #f1f5f9;
+            --muted: #64748b;
+            --radius: 14px;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            padding: 24px 16px 60px;
+        }
+
+        /* ── Header ── */
+        header {
+            text-align: center;
+            margin-bottom: 36px;
+        }
+
+        header .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+
+        header .logo svg {
+            color: var(--primary);
+        }
+
+        header h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: -.02em;
+        }
+
+        header p {
+            color: var(--muted);
+            font-size: .9rem;
+            margin-top: 4px;
+        }
+
+        /* ── Card ── */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            max-width: 680px;
+            margin: 0 auto 20px;
+        }
+
+        .card h2 {
+            font-size: .85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            color: var(--muted);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card h2 span {
+            color: var(--primary);
+            font-size: 1rem;
+        }
+
+        /* ── Form elements ── */
+        label {
+            display: block;
+            font-size: .82rem;
+            color: var(--muted);
+            margin-bottom: 5px;
+            margin-top: 14px;
+        }
+
+        label:first-of-type {
+            margin-top: 0;
+        }
+
+        input[type=text],
+        input[type=url],
+        input[type=password] {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: .9rem;
+            padding: 10px 13px;
+            outline: none;
+            transition: border-color .2s;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+        }
+
+        input::placeholder {
+            color: var(--muted);
+        }
+
+        /* ── Drop zone ── */
+        .drop-zone {
+            border: 2px dashed var(--border);
+            border-radius: var(--radius);
+            padding: 36px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color .2s, background .2s;
+            position: relative;
+        }
+
+        .drop-zone.dragover {
+            border-color: var(--primary);
+            background: rgba(29, 155, 240, .06);
+        }
+
+        .drop-zone input[type=file] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+        }
+
+        .drop-zone .icon {
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+        }
+
+        .drop-zone p {
+            color: var(--muted);
+            font-size: .88rem;
+        }
+
+        .drop-zone .filename {
+            margin-top: 10px;
+            font-size: .9rem;
+            font-weight: 600;
+            color: var(--primary);
+            display: none;
+        }
+
+        /* ── Progress ── */
+        #progressWrap {
+            display: none;
+            margin-top: 14px;
+        }
+
+        .prog-bar {
+            background: var(--border);
+            border-radius: 99px;
+            height: 6px;
+            overflow: hidden;
+        }
+
+        .prog-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), #7c3aed);
+            border-radius: 99px;
+            width: 0%;
+            transition: width .3s;
+        }
+
+        #progText {
+            font-size: .8rem;
+            color: var(--muted);
+            margin-top: 6px;
+        }
+
+        /* ── Buttons ── */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: .95rem;
+            font-weight: 600;
+            transition: opacity .2s, transform .1s;
+            margin-top: 16px;
+        }
+
+        .btn:hover {
+            opacity: .88;
+        }
+
+        .btn:active {
+            transform: scale(.98);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .btn-copy {
+            background: var(--border);
+            color: var(--text);
+        }
+
+        .btn:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+        }
+
+        /* ── Result box ── */
+        #resultCard {
+            display: none;
+        }
+
+        .result-url {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 14px;
+            font-size: .82rem;
+            color: var(--primary);
+            word-break: break-all;
+            line-height: 1.6;
+            margin-bottom: 0;
+        }
+
+        .copied-badge {
+            display: inline-block;
+            background: var(--success);
+            color: #fff;
+            border-radius: 6px;
+            font-size: .75rem;
+            padding: 2px 8px;
+            margin-left: 8px;
+            opacity: 0;
+            transition: opacity .3s;
+        }
+
+        .copied-badge.show {
+            opacity: 1;
+        }
+
+        /* ── Thumbnail preview ── */
+        #thumbPreview {
+            width: 100%;
+            border-radius: 10px;
+            display: none;
+            margin-top: 12px;
+            aspect-ratio: 16/9;
+            object-fit: cover;
+            border: 1px solid var(--border);
+        }
+
+        /* ── Steps badge ── */
+        .steps {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 4px;
+        }
+
+        .step-badge {
+            background: rgba(29, 155, 240, .12);
+            color: var(--primary);
+            border-radius: 99px;
+            font-size: .75rem;
+            font-weight: 600;
+            padding: 3px 10px;
+            letter-spacing: .03em;
+        }
+
+        /* ── Hint ── */
+        .hint {
+            background: rgba(100, 116, 139, .08);
+            border-left: 3px solid var(--muted);
+            border-radius: 0 8px 8px 0;
+            padding: 10px 13px;
+            font-size: .8rem;
+            color: var(--muted);
+            margin-top: 12px;
+            line-height: 1.6;
+        }
+
+        .hint b {
+            color: var(--text);
+        }
+
+        .hint a {
+            color: var(--primary);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="logo">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+                <path
+                    d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.737-8.835L1.254 2.25H8.08l4.253 5.622L18.244 2.25z" />
+            </svg>
+            <h1>Video Card Dashboard</h1>
+        </div>
+        <p>Upload video → dapatkan link Twitter Player Card otomatis</p>
+    </header>
+
+    <!-- STEP 1: Config -->
+    <div class="card">
+        <h2><span>⚙️</span> Konfigurasi (disimpan otomatis)</h2>
+
+        <label>Cloudinary Cloud Name</label>
+        <input type="text" id="cloudName" placeholder="dkkxy4kny" />
+
+        <label>Cloudinary Upload Preset <span style="color:var(--muted)">(harus tipe Unsigned)</span></label>
+        <input type="text" id="uploadPreset" placeholder="twitterxxx" />
+
+        <label>Adscash Direct Link</label>
+        <input type="url" id="adLink" placeholder="https://ads.adscash.com/..." />
+
+        <label>URL Vercel Anda <span style="color:var(--muted)">(tanpa garis miring di akhir)</span></label>
+        <input type="url" id="vercelUrl" placeholder="https://nama-proyek-anda.vercel.app" />
+
+        <div class="hint">
+            <b>Cara dapat Upload Preset:</b> Cloudinary → Settings → Upload → <i>Upload presets</i> → Add preset → Mode:
+            <b>Unsigned</b> → Save.<br />
+            <a href="https://console.cloudinary.com/settings/upload" target="_blank">Buka Cloudinary Settings →</a>
+        </div>
+    </div>
+
+    <!-- STEP 2: Upload -->
+    <div class="card">
+        <h2><span>🎬</span> Upload Video</h2>
+
+        <label>Judul Video</label>
+        <input type="text" id="vidTitle" placeholder="contoh: Video Viral Hari Ini" />
+
+        <label>Deskripsi (opsional)</label>
+        <input type="text" id="vidDesc" placeholder="contoh: Tonton sebelum dihapus!" />
+
+        <div style="margin-top:14px">
+            <div class="drop-zone" id="dropZone">
+                <input type="file" id="fileInput" accept="video/mp4,video/*" />
+                <div class="icon">📁</div>
+                <p>Klik atau drag & drop file video (.mp4)</p>
+                <div class="filename" id="filename"></div>
+            </div>
+        </div>
+
+        <div id="progressWrap">
+            <div class="prog-bar">
+                <div class="prog-bar-fill" id="progFill"></div>
+            </div>
+            <div id="progText">0%</div>
+        </div>
+
+        <img id="thumbPreview" alt="Thumbnail otomatis dari Cloudinary" />
+
+        <button class="btn btn-primary" id="uploadBtn" disabled>
+            ⬆️ Upload ke Cloudinary & Generate Link
+        </button>
+    </div>
+
+    <!-- STEP 3: Result -->
+    <div class="card" id="resultCard">
+        <h2><span>🔗</span> Link Player Card Anda</h2>
+        <p style="font-size:.85rem;color:var(--muted);margin-bottom:12px">
+            Salin link di bawah, lalu paste di tweet / post X. Twitter akan otomatis menampilkan video.
+        </p>
+        <div class="result-url" id="resultUrl"></div>
+        <button class="btn btn-copy" id="copyBtn">
+            📋 Salin Link <span class="copied-badge" id="copiedBadge">Disalin!</span>
+        </button>
+
+        <div class="hint" style="margin-top:14px">
+            <b>Cara share di X/Twitter:</b><br />
+            1. Buka <a href="https://x.com" target="_blank">x.com</a><br />
+            2. Buat tweet baru → paste link di atas → kirim<br />
+            3. Twitter akan crawl link & menampilkan video player 🎉<br />
+            4. Setiap orang yang klik → otomatis redirect ke Adscash 💰
+        </div>
+    </div>
+
+    <script>
+        // ── Persist config ke localStorage ──────────────────────────
+        const DEFAULTS = { cloudName: "dkkxy4kny", uploadPreset: "twitterxxx" };
+        const FIELDS = ["cloudName", "uploadPreset", "adLink", "vercelUrl", "vidTitle", "vidDesc"];
+        FIELDS.forEach(id => {
+            const el = document.getElementById(id);
+            const saved = localStorage.getItem("vcd_" + id);
+            el.value = saved !== null ? saved : (DEFAULTS[id] || "");
+            el.addEventListener("input", () => localStorage.setItem("vcd_" + id, el.value));
+        });
+
+        // ── Elemen DOM ───────────────────────────────────────────────
+        const dropZone = document.getElementById("dropZone");
+        const fileInput = document.getElementById("fileInput");
+        const filenameEl = document.getElementById("filename");
+        const uploadBtn = document.getElementById("uploadBtn");
+        const progWrap = document.getElementById("progressWrap");
+        const progFill = document.getElementById("progFill");
+        const progText = document.getElementById("progText");
+        const resultCard = document.getElementById("resultCard");
+        const resultUrl = document.getElementById("resultUrl");
+        const copyBtn = document.getElementById("copyBtn");
+        const copiedBadge = document.getElementById("copiedBadge");
+        const thumbImg = document.getElementById("thumbPreview");
+
+        let selectedFile = null;
+
+        // ── Drag & drop ──────────────────────────────────────────────
+        dropZone.addEventListener("dragover", e => { e.preventDefault(); dropZone.classList.add("dragover"); });
+        dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+        dropZone.addEventListener("drop", e => {
+            e.preventDefault();
+            dropZone.classList.remove("dragover");
+            const f = e.dataTransfer.files[0];
+            if (f) setFile(f);
+        });
+        fileInput.addEventListener("change", () => {
+            if (fileInput.files[0]) setFile(fileInput.files[0]);
+        });
+
+        function setFile(f) {
+            selectedFile = f;
+            filenameEl.textContent = "✅ " + f.name + " (" + (f.size / 1024 / 1024).toFixed(1) + " MB)";
+            filenameEl.style.display = "block";
+            uploadBtn.disabled = false;
+        }
+
+        // ── Upload ───────────────────────────────────────────────────
+        uploadBtn.addEventListener("click", async () => {
+            const cloudName = document.getElementById("cloudName").value.trim();
+            const preset = document.getElementById("uploadPreset").value.trim();
+            const adLink = document.getElementById("adLink").value.trim();
+            const vercelUrl = document.getElementById("vercelUrl").value.trim().replace(/\/$/, "");
+            const vidTitle = document.getElementById("vidTitle").value.trim() || "Video";
+            const vidDesc = document.getElementById("vidDesc").value.trim() || "Watch this video";
+
+            if (!cloudName || !preset) { alert("Isi Cloud Name dan Upload Preset terlebih dahulu!"); return; }
+            if (!adLink) { alert("Isi Adscash Direct Link terlebih dahulu!"); return; }
+            if (!vercelUrl) { alert("Isi URL Vercel terlebih dahulu!"); return; }
+            if (!selectedFile) { alert("Pilih file video terlebih dahulu!"); return; }
+
+            uploadBtn.disabled = true;
+            progWrap.style.display = "block";
+            resultCard.style.display = "none";
+            thumbImg.style.display = "none";
+
+            const formData = new FormData();
+            formData.append("file", selectedFile);
+            formData.append("upload_preset", preset);
+            formData.append("resource_type", "video");
+
+            // XHR untuk progress real-time
+            const xhr = new XMLHttpRequest();
+            xhr.open("POST", `https://api.cloudinary.com/v1_1/${cloudName}/video/upload`);
+
+            xhr.upload.onprogress = e => {
+                if (e.lengthComputable) {
+                    const pct = Math.round(e.loaded / e.total * 100);
+                    progFill.style.width = pct + "%";
+                    progText.textContent = pct + "% — Mengupload ke Cloudinary…";
+                }
+            };
+
+            xhr.onload = () => {
+                if (xhr.status === 200) {
+                    const data = JSON.parse(xhr.responseText);
+                    const videoUrl = data.secure_url;               // .mp4 URL
+                    const pubId = data.public_id;
+
+                    // Thumbnail otomatis dari Cloudinary (frame detik ke-0)
+                    const thumbUrl = `https://res.cloudinary.com/${cloudName}/video/upload/so_0,f_jpg,q_70,w_1280/${pubId}.jpg`;
+
+                    progText.textContent = "✅ Upload selesai! Membuat link…";
+
+                    // Bangun share URL
+                    const params = new URLSearchParams({
+                        v: videoUrl,
+                        ad: adLink,
+                        t: thumbUrl,
+                        title: vidTitle,
+                        desc: vidDesc
+                    });
+                    const shareLink = `${vercelUrl}/player?${params.toString()}`;
+
+                    resultUrl.textContent = shareLink;
+                    resultCard.style.display = "block";
+
+                    // Tampilkan thumbnail preview
+                    thumbImg.src = thumbUrl;
+                    thumbImg.style.display = "block";
+
+                    uploadBtn.disabled = false;
+                } else {
+                    const err = JSON.parse(xhr.responseText);
+                    alert("Upload gagal: " + (err.error?.message || xhr.status));
+                    progText.textContent = "❌ Upload gagal.";
+                    uploadBtn.disabled = false;
+                }
+            };
+
+            xhr.onerror = () => {
+                alert("Koneksi gagal. Periksa Cloud Name dan Upload Preset.");
+                progText.textContent = "❌ Error koneksi.";
+                uploadBtn.disabled = false;
+            };
+
+            xhr.send(formData);
+        });
+
+        // ── Copy link ────────────────────────────────────────────────
+        copyBtn.addEventListener("click", () => {
+            navigator.clipboard.writeText(resultUrl.textContent).then(() => {
+                copiedBadge.classList.add("show");
+                setTimeout(() => copiedBadge.classList.remove("show"), 2000);
+            });
+        });
+    </script>
+</body>
+
+</html>
